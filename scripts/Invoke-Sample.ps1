@@ -15,6 +15,7 @@ param(
     [string] $OutputType = 'puml',
     [string] $Project = '',
     [string] $Exclude = '',
+    [string[]] $ExcludeTypes = @(),
     [string] $LogLevel = 'Information',
     [string] $Configuration = 'Debug'
 )
@@ -50,6 +51,10 @@ if (-not [string]::IsNullOrWhiteSpace($Exclude)) {
     $cliArgs += @("-e", $Exclude)
 }
 
+foreach ($type in $ExcludeTypes) {
+    $cliArgs += @("-x", $type)
+}
+
 Write-Host 'Запуск C4ModelBuilder...' -ForegroundColor Cyan
 Write-Host "  Solution:   $SolutionPath"
 Write-Host "  Output:     $OutputPath"
@@ -58,6 +63,7 @@ Write-Host "  OutputType: $OutputType"
 Write-Host "  LogLevel:   $LogLevel"
 if ($Project) { Write-Host "  Project:    $Project" }
 if ($Exclude) { Write-Host "  Exclude:    $Exclude" }
+if ($ExcludeTypes.Count -gt 0) { Write-Host "  ExcludeTypes: $($ExcludeTypes -join ', ')" }
 
 & dotnet run `
     --project $cliProjectPath `

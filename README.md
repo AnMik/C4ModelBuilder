@@ -62,10 +62,12 @@ public Task HandleAsync(CancellationToken ct)
 
 Component(HomeController, "HomeController", "ASP.NET Core", "Main page: list users and send welcome")
 Component(HomeController.GetUsersAsync, "HomeController.GetUsersAsync", "", "Get users list with welcome message")
+Component(AutoMapper, "AutoMapper", "AutoMapper", "Object mapping")
 Component(UserService, "UserService", "", "User business logic")
 Component(UserRepository, "UserRepository", "EF Core Repository", "User data repository", $tags="repository")
 
 Rel(HomeController, HomeController.GetUsersAsync, "")
+Rel(HomeController.GetUsersAsync, AutoMapper, "")
 Rel(HomeController.GetUsersAsync, UserService, "")
 Rel(UserService, UserRepository, "")
 @enduml
@@ -73,6 +75,10 @@ Rel(UserService, UserRepository, "")
 
 Порядок строк и полный набор связей определяются обходом дерева вызовов и контрактом не являются;
 живой результат получается запуском `./scripts/Invoke-Sample.ps1` (файлы появятся в каталоге `output/`).
+
+Поле типа `IMapper` в `HomeController` добавлено, чтобы показать `--exclude-types`: без параметра
+компонент `AutoMapper` и связь к нему есть на диаграмме, а запуск
+`./scripts/Invoke-Sample.ps1 -ExcludeTypes IMapper` убирает их из `HomeController.puml`.
 
 ### Как элементы попадают на диаграмму
 

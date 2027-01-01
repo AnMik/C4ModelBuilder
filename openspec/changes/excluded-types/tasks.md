@@ -53,6 +53,18 @@
 - [x] 4.2 Выполнить `openspec validate excluded-types --strict` — без ошибок и предупреждений.
   Проверка: команда завершается с кодом `0`.
 
+## 5. Пример с исключаемым типом
+
+- [x] 5.1 В `C4ModelBuilder.Sample.Target` добавить заглушку `IMapper` с реализацией
+  `AutoMapper` (`[C4Component]`) и поле `IMapper` в `HomeController` с вызовом `MapAsync` в
+  `GetUsersAsync`; в `scripts/Invoke-Sample.ps1` добавить параметр `[string[]] $ExcludeTypes`
+  (каждый элемент передаётся как `-x <тип>`). Проверка:
+  `dotnet build C4ModelBuilder/C4ModelBuilder.sln` и `./scripts/Invoke-Sample.ps1` без параметра —
+  в `output/HomeController.puml` есть `AutoMapper`, а с `-ExcludeTypes IMapper` — нет.
+- [x] 5.2 Обновить `README.md`: в сокращённый пример диаграммы добавить `AutoMapper` и связь,
+  описать, что с `-x IMapper` компонент и связь исчезают. Проверка: пример соответствует выводу
+  `./scripts/Invoke-Sample.ps1`.
+
 ## Workflow follow-up
 
 - Заархивировать change (`/opsx-archive`) в той же ветке до мерджа: перенос в
