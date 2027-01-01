@@ -21,7 +21,8 @@ internal sealed class C4Builder(ILogger<C4Builder> logger, IOptions<CliOptions> 
             options.Value.MaxDepth,
             options.Value.TargetProject,
             options.Value.ExcludeMask,
-            ct);
+            options.Value.ExcludedTypes,
+            ct: ct);
 
         var invocationTrees = solutionAnalyzer.AnalyzeComponents(ct);
 

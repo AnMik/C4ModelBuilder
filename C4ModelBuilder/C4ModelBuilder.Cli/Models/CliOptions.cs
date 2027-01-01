@@ -9,4 +9,5 @@ internal sealed record CliOptions(
     OutputType OutputType,
     LogLevel LogLevel,
     string? TargetProject,
-    string? ExcludeMask);
+    string? ExcludeMask,
+    string[] ExcludedTypes);

@@ -15,6 +15,7 @@ internal sealed class CliArgumentsParser
     private readonly Option<OutputType> _outputType = CreateOutputTypeOption();
     private readonly Option<string?> _project = CreateProjectOption();
     private readonly Option<string?> _excludeMask = CreateExcludeMaskOption();
+    private readonly Option<string[]> _excludeTypes = CreateExcludeTypesOption();
     private readonly Option<LogLevel> _logLevel = CreateLogLevelOption();
 
     public RootCommand CreateRootCommand()
@@ -26,6 +27,7 @@ internal sealed class CliArgumentsParser
             _outputType,
             _project,
             _excludeMask,
+            _excludeTypes,
             _logLevel
         };
 
@@ -37,7 +39,8 @@ internal sealed class CliArgumentsParser
             parseResult.GetRequiredValue(_outputType),
             parseResult.GetRequiredValue(_logLevel),
             parseResult.GetValue(_project),
-            parseResult.GetValue(_excludeMask));
+            parseResult.GetValue(_excludeMask),
+            NormalizeExcludedTypes(parseResult.GetValue(_excludeTypes)));
 
     private static Option<FileInfo> CreateSolutionOption()
     {
@@ -97,6 +100,20 @@ internal sealed class CliArgumentsParser
         {
             Description = "The mask of project names to exclude from analysis (e.g. '*tests')."
         };
+
+    private static Option<string[]> CreateExcludeTypesOption()
+        => new(aliases: ["--exclude-types", "-x"], name: "exclude-types")
+        {
+            Description = "The simple names of field types to exclude from analysis (repeat the option for each type, e.g. --exclude-types IMapper --exclude-types ITaggableCache).",
+            Arity = ArgumentArity.OneOrMore,
+            AllowMultipleArgumentsPerToken = false
+        };
+
+    private static string[] NormalizeExcludedTypes(string[]? values)
+        => values?.Select(value => value.Trim())
+                 .Where(value => value.Length > 0)
+                 .ToArray()
+           ?? [];
 
     private static Option<LogLevel> CreateLogLevelOption()
         => new(aliases: ["--log-level", "-l"], name: "log-level")
