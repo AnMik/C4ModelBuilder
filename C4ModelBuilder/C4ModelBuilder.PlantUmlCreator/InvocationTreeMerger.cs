@@ -75,32 +75,11 @@ internal static class InvocationTreeMerger
                             ComponentAlias: signature,
                             ComponentName: signature,
                             Description: descriptions.GetValueOrDefault(signature) ?? string.Empty,
-                            Type: ResolveComponentType(technology),
                             Technology: technology);
                     })
                 .ToList(),
             Relations: relations
                 .Select(relation => new C4ComponentDiagram.C4Relation(FromComponentAlias: relation.From, ToComponentAlias: relation.To))
                 .ToList());
-    }
-
-    private static C4ComponentDiagram.Type ResolveComponentType(string? technology)
-    {
-        if (technology == null)
-        {
-            return C4ComponentDiagram.Type.Normal;
-        }
-
-        if (technology.Contains("Repository", StringComparison.OrdinalIgnoreCase))
-        {
-            return C4ComponentDiagram.Type.Repository;
-        }
-
-        if (technology.Contains("Gateway", StringComparison.OrdinalIgnoreCase))
-        {
-            return C4ComponentDiagram.Type.Gateway;
-        }
-
-        return C4ComponentDiagram.Type.Normal;
     }
 }

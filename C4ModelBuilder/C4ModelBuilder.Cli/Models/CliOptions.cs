@@ -10,4 +10,5 @@ internal sealed record CliOptions(
     LogLevel LogLevel,
     string? TargetProject,
     string? ExcludeMask,
-    string[] ExcludedTypes);
+    string[] ExcludedTypes,
+    string[] ColorRules);

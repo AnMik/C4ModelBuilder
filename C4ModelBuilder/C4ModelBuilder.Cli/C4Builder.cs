@@ -25,6 +25,7 @@ internal sealed class C4Builder(ILogger<C4Builder> logger, IOptions<CliOptions> 
             ct: ct);
 
         var invocationTrees = solutionAnalyzer.AnalyzeComponents(ct);
+        var colors = BuildColors(options.Value.ColorRules);
 
         await foreach (var invocationTree in invocationTrees)
         {
@@ -37,11 +38,28 @@ internal sealed class C4Builder(ILogger<C4Builder> logger, IOptions<CliOptions> 
                 _ => "puml"
             };
 
-            var plantUml = PlantUmlGenerator.Generate(invocationTree);
+            var plantUml = PlantUmlGenerator.Generate(invocationTree, colors);
 
             var outputPath = Path.Combine(options.Value.OutputDirectory.FullName, $"{invocationTree.NodeName}.{extension}");
             await File.WriteAllTextAsync(outputPath, plantUml, ct);
             logger.LogInformation("Created {path}.", outputPath);
         }
+    }
+
+    private static PlantUmlColors BuildColors(string[] colorRules)
+    {
+        var rules = colorRules
+            .Select(
+                value =>
+                {
+                    var separatorIndex = value.IndexOf(':', StringComparison.Ordinal);
+
+                    return new PlantUmlColorRule(
+                        mask: value[..separatorIndex],
+                        color: value[(separatorIndex + 1)..]);
+                })
+            .ToList();
+
+        return new PlantUmlColors(rules);
     }
 }

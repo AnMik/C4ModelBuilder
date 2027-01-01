@@ -1,4 +1,5 @@
 ﻿using System.CommandLine;
+using System.Text.RegularExpressions;
 using C4ModelBuilder.Cli.Models;
 using Microsoft.Extensions.Logging;
 
@@ -9,6 +10,8 @@ namespace C4ModelBuilder.Cli.Infrastructure;
 /// </summary>
 internal sealed class CliArgumentsParser
 {
+    private static readonly Regex HexColorRegex = new("^#[0-9a-fA-F]{6}$", RegexOptions.Compiled);
+
     private readonly Option<FileInfo> _solution = CreateSolutionOption();
     private readonly Option<DirectoryInfo> _output = CreateOutputOption();
     private readonly Option<int> _maxDepth = CreateMaxDepthOption();
@@ -17,6 +20,7 @@ internal sealed class CliArgumentsParser
     private readonly Option<string?> _excludeMask = CreateExcludeMaskOption();
     private readonly Option<string[]> _excludeTypes = CreateExcludeTypesOption();
     private readonly Option<LogLevel> _logLevel = CreateLogLevelOption();
+    private readonly Option<string[]> _colors = CreateColorsOption();
 
     public RootCommand CreateRootCommand()
         => new("Tool for building c4 component diagram based on project marked with c4component attributes.")
@@ -28,7 +32,8 @@ internal sealed class CliArgumentsParser
             _project,
             _excludeMask,
             _excludeTypes,
-            _logLevel
+            _logLevel,
+            _colors
         };
 
     public CliOptions ReadOptions(ParseResult parseResult)
@@ -40,7 +45,8 @@ internal sealed class CliArgumentsParser
             parseResult.GetRequiredValue(_logLevel),
             parseResult.GetValue(_project),
             parseResult.GetValue(_excludeMask),
-            NormalizeExcludedTypes(parseResult.GetValue(_excludeTypes)));
+            NormalizeExcludedTypes(parseResult.GetValue(_excludeTypes)),
+            parseResult.GetValue(_colors) ?? []);
 
     private static Option<FileInfo> CreateSolutionOption()
     {
@@ -121,4 +127,59 @@ internal sealed class CliArgumentsParser
             Description = "The minimum log level for console output.",
             DefaultValueFactory = _ => LogLevel.Warning
         };
+
+    private static Option<string[]> CreateColorsOption()
+    {
+        var option = new Option<string[]>(aliases: ["--colors"], name: "colors")
+        {
+            Description = "Component color rule as \"<mask>:<#RRGGBB>\" (repeat the option for each rule, e.g. --colors \"*Repository:#528354\").",
+            Arity = ArgumentArity.OneOrMore,
+            AllowMultipleArgumentsPerToken = false
+        };
+
+        option.Validators.Add(
+            optionResult =>
+            {
+                var values = optionResult.GetValue(option) ?? [];
+
+                foreach (var value in values)
+                {
+                    if (!TryValidateColorRule(value, out var error))
+                    {
+                        optionResult.AddError(error);
+                    }
+                }
+            });
+
+        return option;
+    }
+
+    private static bool TryValidateColorRule(string value, out string error)
+    {
+        var separatorIndex = value.IndexOf(':', StringComparison.Ordinal);
+
+        if (separatorIndex < 0)
+        {
+            error = "Color rule must have format \"<mask>:<#RRGGBB>\".";
+            return false;
+        }
+
+        var mask = value[..separatorIndex];
+        var color = value[(separatorIndex + 1)..];
+
+        if (string.IsNullOrWhiteSpace(mask))
+        {
+            error = "Color rule mask must not be empty.";
+            return false;
+        }
+
+        if (!HexColorRegex.IsMatch(color))
+        {
+            error = "Color rule color must be a strict hex color #RRGGBB.";
+            return false;
+        }
+
+        error = string.Empty;
+        return true;
+    }
 }

@@ -64,7 +64,7 @@ Component(HomeController, "HomeController", "ASP.NET Core", "Main page: list use
 Component(HomeController.GetUsersAsync, "HomeController.GetUsersAsync", "", "Get users list with welcome message")
 Component(AutoMapper, "AutoMapper", "AutoMapper", "Object mapping")
 Component(UserService, "UserService", "", "User business logic")
-Component(UserRepository, "UserRepository", "EF Core Repository", "User data repository", $tags="repository")
+Component(UserRepository, "UserRepository", "EF Core Repository", "User data repository")
 
 Rel(HomeController, HomeController.GetUsersAsync, "")
 Rel(HomeController.GetUsersAsync, AutoMapper, "")
@@ -79,6 +79,24 @@ Rel(UserService, UserRepository, "")
 Поле типа `IMapper` в `HomeController` добавлено, чтобы показать `--exclude-types`: без параметра
 компонент `AutoMapper` и связь к нему есть на диаграмме, а запуск
 `./scripts/Invoke-Sample.ps1 -ExcludeTypes IMapper` убирает их из `HomeController.puml`.
+
+### Цвета компонентов
+
+По умолчанию все компоненты рисуются без тегов, в цветах библиотеки C4. Цвета задаются при запуске
+повторяемым параметром `--colors "<маска>:<#RRGGBB>"`:
+
+```bash
+c4builder -s solution.sln -o output \
+  --colors "*:#eeeeee" \
+  --colors "*Repository:#528354" \
+  --colors "*Gateway:#7b4286"
+```
+
+Маска сравнивается с именем компонента (`Класс` или `Класс.Метод`) без учёта регистра; `*` и `?` —
+подстановочные знаки. Если подходит несколько правил, действует последнее указанное; маска без
+совпадений игнорируется. Цвет — строгий hex `#RRGGBB`, неверное значение даёт ошибку разбора и код `1`.
+Компоненты одного цвета делят один тег `color_<hex>`; цвет текста остаётся белым. До версии `4.0.0`
+цвета были захардкожены по подстроке в технологии — см. соответствие версий ниже.
 
 ### Как элементы попадают на диаграмму
 
@@ -101,9 +119,9 @@ Rel(UserService, UserRepository, "")
 9. Описание от интерфейса берётся только если класс-реализация не найден в решении.
 10. Технология берётся по тем же правилам, что и описание: от класса-реализации, от интерфейса — только
     если реализации нет. От класса к методу технология не передаётся.
-11. Цветовой тег компонента выводится из его технологии: подстрока `Repository` (без учёта регистра) даёт
-    зелёный тег `repository`, подстрока `Gateway` — фиолетовый `gateway`; `Repository` проверяется раньше
-    `Gateway`. Компонент без технологии тега не получает. Имя класса на выбор тега не влияет.
+11. Цвета компонентов по умолчанию не задаются: компонент без подходящего правила `--colors`
+    выводится без тега. Правила задаются масками имён компонентов (`*` и `?`, без учёта регистра);
+    при пересечении побеждает последнее правило. Технология и имя сами по себе на цвет не влияют.
 12. Узлы с описанием `null` на диаграмму не попадают — они используются только для построения промежуточного
     дерева вызовов.
 13. Вызов метода своего класса (`ClassX.MethodA` вызывает другой метод того же класса) связывает вызывающий
@@ -132,6 +150,7 @@ Rel(UserService, UserRepository, "")
 | `--exclude` | `-e` | `string` | Нет | — | Маска исключаемых из анализа проектов (например, `*tests` или `*Sample*`). |
 | `--exclude-types` | `-x` | `string[]` | Нет | — | Простые имена типов полей, исключаемых из анализа; параметр повторяется по одному имени (`-x IMapper -x ITaggableCache`). По умолчанию ничего не исключается. |
 | `--log-level` | `-l` | `LogLevel` | Нет | `Warning` | Минимальный уровень логирования (`Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical`, `None`). |
+| `--colors` | — | `string[]` | Нет | — | Правило окраски компонентов `<маска>:<#RRGGBB>`; параметр повторяется по одному правилу (`--colors "*:#eeeeee" --colors "*Repository:#528354"`). Маска сравнивается с именем компонента без учёта регистра, `*` и `?` — подстановочные знаки; побеждает последнее подходящее правило. |
 
 ### Версия и справка
 
@@ -155,18 +174,28 @@ dotnet run --project C4ModelBuilder/C4ModelBuilder.Cli/C4ModelBuilder.Cli.csproj
 
 ### Соответствие версий CLI и атрибутов
 
-Версии двух артефактов поднимаются независимо, но поставляются парой: CLI `3.0.0` рассчитан на атрибуты
-`3.1.0`, где появился параметр `technology`; в `3.0.0` появился параметр `--exclude-types` и снято
-безусловное игнорирование полей `IMapper`/`ITaggableCache` (для прежнего поведения добавьте
-`-x IMapper -x ITaggableCache`). Пакетной зависимости между ними нет: CLI поставляется образом
-`ghcr.io`, а не NuGet-пакетом, и не объявляет `PackageReference` на `C4ModelBuilder.Attributes` — атрибуты
-попадают в анализ из целевого решения. Поэтому соответствие зафиксировано соглашением, а не графом пакетов:
-при выпуске CLI-версии, меняющей трактовку разметки, версия атрибутов указывается в описании релиза.
+Версии двух артефактов поднимаются независимо, но поставляются парой: CLI `4.0.0` рассчитан на атрибуты
+`3.1.0`, где появился параметр `technology`. В `4.0.0` появился параметр `--colors`, а автоматическая
+окраска по подстроке в технологии (`Repository`/`Gateway`) убрана — без явных правил компоненты выводятся
+без тегов (для прежнего вида добавьте, например,
+`--colors "*Repository:#528354" --colors "*Gateway:#7b4286"`). В `3.0.0` появился параметр
+`--exclude-types` и снято безусловное игнорирование полей `IMapper`/`ITaggableCache` (для прежнего
+поведения добавьте `-x IMapper -x ITaggableCache`). Пакетной зависимости между ними нет: CLI
+поставляется образом `ghcr.io`, а не NuGet-пакетом, и не объявляет `PackageReference` на
+`C4ModelBuilder.Attributes` — атрибуты попадают в анализ из целевого решения. Поэтому соответствие
+зафиксировано соглашением, а не графом пакетов: при выпуске CLI-версии, меняющей трактовку разметки,
+версия атрибутов указывается в описании релиза.
 
 ### Пример прямого запуска через `dotnet run`
 
 ```bash
-dotnet run --project C4ModelBuilder/C4ModelBuilder.Cli/C4ModelBuilder.Cli.csproj -- -s "C4ModelBuilder/C4ModelBuilder.sln" -o "output" -d 16 -t puml -l Information
+dotnet run --project C4ModelBuilder/C4ModelBuilder.Cli/C4ModelBuilder.Cli.csproj -- -s "C4ModelBuilder/C4ModelBuilder.sln" -o "output" -d 16 -t puml -l Information --colors "*Repository:#528354"
+```
+
+Тот же параметр поддерживает скрипт примера:
+
+```powershell
+./scripts/Invoke-Sample.ps1 -Colors "*Repository:#528354"
 ```
 
 ## Контейнерный образ

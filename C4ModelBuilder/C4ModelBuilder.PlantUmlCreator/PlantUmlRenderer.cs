@@ -7,28 +7,46 @@ namespace C4ModelBuilder.PlantUmlCreator;
 /// </summary>
 internal static class PlantUmlRenderer
 {
-    public static string Render(C4ComponentDiagram diagram)
+    public static string Render(C4ComponentDiagram diagram, PlantUmlColors? colors = null)
     {
         ArgumentNullException.ThrowIfNull(diagram);
+
+        var colorResolver = new ColorResolver(colors);
+        var renderedComponents = new List<(C4ComponentDiagram.C4Component Component, string? Color)>(diagram.Components.Count);
+        var usedColors = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var component in diagram.Components)
+        {
+            var color = colorResolver.Resolve(component.ComponentAlias);
+            renderedComponents.Add((component, color));
+
+            if (color != null)
+            {
+                usedColors.Add(color);
+            }
+        }
 
         var sb = new StringBuilder();
 
         sb.AppendLine("@startuml")
           .AppendLine()
-          .AppendLine("!include <C4/C4_Component.puml>")
-          .AppendLine()
-          .AppendLine("AddElementTag(\"repository\", $bgColor=\"#528354\", $fontColor=\"#ffffff\")")
-          .AppendLine("AddElementTag(\"gateway\", $bgColor=\"#7b4286\", $fontColor=\"#ffffff\")")
-          .AppendLine();
+          .AppendLine("!include <C4/C4_Component.puml>");
 
-        foreach (var component in diagram.Components)
+        if (usedColors.Count > 0)
         {
-            var tagArg = component.Type switch
+            sb.AppendLine();
+
+            foreach (var color in usedColors.Order(StringComparer.Ordinal))
             {
-                C4ComponentDiagram.Type.Repository => ", $tags=\"repository\"",
-                C4ComponentDiagram.Type.Gateway => ", $tags=\"gateway\"",
-                _ => string.Empty
-            };
+                sb.AppendLine($"AddElementTag(\"{TagName(color)}\", $bgColor=\"{color}\", $fontColor=\"#ffffff\")");
+            }
+        }
+
+        sb.AppendLine();
+
+        foreach (var (component, color) in renderedComponents)
+        {
+            var tagArg = color == null ? string.Empty : $", $tags=\"{TagName(color)}\"";
 
             sb.AppendLine(
                 $"Component({component.ComponentAlias}, \"{component.ComponentName}\", \"{component.Technology ?? string.Empty}\", " +
@@ -50,4 +68,6 @@ internal static class PlantUmlRenderer
 
         return sb.ToString();
     }
+
+    private static string TagName(string color) => $"color_{color[1..]}";
 }
