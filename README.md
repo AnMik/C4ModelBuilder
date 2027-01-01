@@ -30,6 +30,18 @@ public sealed class OrderRepository
 блоком ниже. Если технология не задана, её строка не рисуется.
 Технология класса и технология метода независимы: метод не наследует технологию своего класса.
 
+Корнем может быть и метод класса (независимо от видимости): его диаграмма пишется в файл
+`{класс}.{метод}.puml`, а класс-владелец на такой диаграмме отсутствует (см. правило 1 раздела
+«Как элементы попадают на диаграмму»).
+
+```csharp
+[C4Component("Обработка заказа", isRoot: true)]
+public Task HandleAsync(CancellationToken ct)
+{
+    return _orderRepository.SaveAsync(ct);
+}
+```
+
 ## Построение схемы
 
 На втором этапе нужно запустить анализ целевого проекта с помощью консольного приложения.
@@ -38,6 +50,29 @@ public sealed class OrderRepository
 ```powershell
 ./scripts/Invoke-Sample.ps1
 ```
+
+### Как выглядит сгенерированная диаграмма
+
+Результат — текст PlantUML, который рендерится PlantUML с подключённой стандартной библиотекой C4
+(строка `!include <C4/C4_Component.puml>`). Сокращённый пример для `C4ModelBuilder.Sample.Target`:
+
+```plantuml
+@startuml
+!include <C4/C4_Component.puml>
+
+Component(HomeController, "HomeController", "ASP.NET Core", "Main page: list users and send welcome")
+Component(HomeController.GetUsersAsync, "HomeController.GetUsersAsync", "", "Get users list with welcome message")
+Component(UserService, "UserService", "", "User business logic")
+Component(UserRepository, "UserRepository", "EF Core Repository", "User data repository", $tags="repository")
+
+Rel(HomeController, HomeController.GetUsersAsync, "")
+Rel(HomeController.GetUsersAsync, UserService, "")
+Rel(UserService, UserRepository, "")
+@enduml
+```
+
+Порядок строк и полный набор связей определяются обходом дерева вызовов и контрактом не являются;
+живой результат получается запуском `./scripts/Invoke-Sample.ps1` (файлы появятся в каталоге `output/`).
 
 ### Как элементы попадают на диаграмму
 
