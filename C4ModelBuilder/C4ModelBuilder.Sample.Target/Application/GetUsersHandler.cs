@@ -1,6 +1,7 @@
 ﻿using C4ModelBuilder.Attributes;
+using C4ModelBuilder.Sample.Target.Domain;
 
-namespace C4ModelBuilder.Sample.Target
+namespace C4ModelBuilder.Sample.Target.Application
 {
     [C4Component("CQRS handler for GetUsers query")]
     public sealed class GetUsersHandler : Rds.Cqrs.Queries.IQueryHandler<GetUsers, User[]>

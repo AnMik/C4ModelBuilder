@@ -1,6 +1,8 @@
 ﻿using C4ModelBuilder.Attributes;
+using C4ModelBuilder.Sample.Target.Application;
+using C4ModelBuilder.Sample.Target.Domain;
 
-namespace C4ModelBuilder.Sample.Target
+namespace C4ModelBuilder.Sample.Target.Presentation
 {
     [C4Component("Admin page: send promo campaigns", isRoot: true)]
     public sealed class AdminController

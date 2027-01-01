@@ -1,6 +1,6 @@
 ﻿using C4ModelBuilder.Attributes;
 
-namespace C4ModelBuilder.Sample.Target
+namespace C4ModelBuilder.Sample.Target.Domain
 {
     [C4Component("User business logic")]
     public sealed class UserService : IUserService

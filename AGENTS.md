@@ -47,7 +47,7 @@ C4Component (L3), C4Code (L4). Реализован только уровень 
 - CLI: `C4ModelBuilder.Cli/Program.cs`, `C4ModelBuilder.Cli/Infrastructure/*.cs`
   (открытие `.sln` через `MSBuildWorkspace`, DI, разбор аргументов)
 - Запуск CLI на примере: `scripts/Invoke-Sample.ps1`
-- Пример target-проекта/заглушки: `C4ModelBuilder.Sample.Target/*.cs` и `RdsCqrsStubs.cs`
+- Пример target-проекта/заглушки: `C4ModelBuilder.Sample.Target/` (`Presentation/`, `Application/`, `Domain/`, `Infrastructure/` и `Library/RdsCqrsStubs.cs`)
 - Тесты: `C4ModelBuilder.Analyzer.Tests/SolutionAnalyzerTests.cs`,
   `C4ModelBuilder.PlantUmlCreator.Tests/{InvocationTreeMergerTests,PlantUmlRendererTests,PlantUmlGeneratorTests}.cs`
 - Спеки и процесс изменений: `openspec/` (`specs/`, `changes/`, `config.yaml`)
