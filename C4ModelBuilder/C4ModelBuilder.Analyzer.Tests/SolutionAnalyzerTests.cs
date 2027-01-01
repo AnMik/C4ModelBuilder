@@ -453,6 +453,88 @@ public class SolutionAnalyzerTests
         Assert.That(tree.C4ComponentDescription, Is.EqualTo("Root method without technology"));
     }
 
+    [Test]
+    public async Task Analysis_analyzes_fields_of_any_type_when_excludedTypes_is_not_specified()
+    {
+        using var workspace = new AdhocWorkspace();
+
+        var analyzer = await SolutionAnalyzer.Create(
+            NullLogger.Instance,
+            CreateSolution(workspace, ("Sample.cs", ExcludedTypesScenario)),
+            maxDepth: 15);
+
+        var tree = await analyzer.AnalyzeComponents(Ct)
+                                 .Where(x => x.NodeName == "ExcludedTypesController")
+                                 .FirstAsync(Ct);
+
+        var names = NodeNames(tree);
+        Assert.That(names, Is.SupersetOf(new[]
+        {
+            "AutoMapper", "AutoMapper.MapAsync", "TaggableCache", "TaggableCache.GetTagAsync",
+            "Service", "Service.RunAsync",
+        }));
+    }
+
+    [Test]
+    public async Task Analysis_excludes_fields_of_listed_types()
+    {
+        using var workspace = new AdhocWorkspace();
+
+        var analyzer = await SolutionAnalyzer.Create(
+            NullLogger.Instance,
+            CreateSolution(workspace, ("Sample.cs", ExcludedTypesScenario)),
+            maxDepth: 15,
+            excludedTypes: ["IMapper"]);
+
+        var tree = await analyzer.AnalyzeComponents(Ct)
+                                 .Where(x => x.NodeName == "ExcludedTypesController")
+                                 .FirstAsync(Ct);
+
+        var names = NodeNames(tree);
+        Assert.That(names, Is.SupersetOf(new[] { "TaggableCache", "Service", "Service.RunAsync" }));
+        Assert.That(names, Does.Not.Contain("AutoMapper"));
+    }
+
+    [Test]
+    public async Task Analysis_excludes_fields_of_several_listed_types()
+    {
+        using var workspace = new AdhocWorkspace();
+
+        var analyzer = await SolutionAnalyzer.Create(
+            NullLogger.Instance,
+            CreateSolution(workspace, ("Sample.cs", ExcludedTypesScenario)),
+            maxDepth: 15,
+            excludedTypes: ["IMapper", "ITaggableCache"]);
+
+        var tree = await analyzer.AnalyzeComponents(Ct)
+                                 .Where(x => x.NodeName == "ExcludedTypesController")
+                                 .FirstAsync(Ct);
+
+        var names = NodeNames(tree);
+        Assert.That(names, Is.SupersetOf(new[] { "Service", "Service.RunAsync" }));
+        Assert.That(names, Does.Not.Contain("AutoMapper"));
+        Assert.That(names, Does.Not.Contain("TaggableCache"));
+    }
+
+    [Test]
+    public async Task Analysis_matches_excludedType_by_simple_name_case_sensitively()
+    {
+        using var workspace = new AdhocWorkspace();
+
+        var analyzer = await SolutionAnalyzer.Create(
+            NullLogger.Instance,
+            CreateSolution(workspace, ("Sample.cs", ExcludedTypesScenario)),
+            maxDepth: 15,
+            excludedTypes: ["imapper"]);
+
+        var tree = await analyzer.AnalyzeComponents(Ct)
+                                 .Where(x => x.NodeName == "ExcludedTypesController")
+                                 .FirstAsync(Ct);
+
+        var names = NodeNames(tree);
+        Assert.That(names, Is.SupersetOf(new[] { "AutoMapper", "AutoMapper.MapAsync" }));
+    }
+
     private static Solution CreateSampleSolution(AdhocWorkspace workspace)
         => CreateSolution(
             workspace,
@@ -766,6 +848,71 @@ public class SolutionAnalyzerTests
                 public StatsController(Rds.Cqrs.Queries.IQueryService queryService) => _queryService = queryService;
 
                 public async Task GetStatsAsync(CancellationToken ct) => await _queryService.Ask(new GetStats(), ct);
+            }
+        }
+        """;
+
+    private const string ExcludedTypesScenario =
+        """
+        using System.Threading;
+        using System.Threading.Tasks;
+        using C4ModelBuilder.Attributes;
+
+        namespace Sample
+        {
+            public interface IMapper
+            {
+                Task MapAsync(CancellationToken ct);
+            }
+
+            [C4Component("Mapper implementation")]
+            public sealed class AutoMapper : IMapper
+            {
+                public Task MapAsync(CancellationToken ct) => Task.CompletedTask;
+            }
+
+            public interface ITaggableCache
+            {
+                Task GetTagAsync(CancellationToken ct);
+            }
+
+            [C4Component("Taggable cache implementation")]
+            public sealed class TaggableCache : ITaggableCache
+            {
+                public Task GetTagAsync(CancellationToken ct) => Task.CompletedTask;
+            }
+
+            public interface IService
+            {
+                Task RunAsync(CancellationToken ct);
+            }
+
+            [C4Component("Service implementation")]
+            public sealed class Service : IService
+            {
+                public Task RunAsync(CancellationToken ct) => Task.CompletedTask;
+            }
+
+            [C4Component("Root controller", isRoot: true)]
+            public sealed class ExcludedTypesController
+            {
+                private readonly IMapper _mapper;
+                private readonly ITaggableCache _cache;
+                private readonly IService _service;
+
+                public ExcludedTypesController(IMapper mapper, ITaggableCache cache, IService service)
+                {
+                    _mapper = mapper;
+                    _cache = cache;
+                    _service = service;
+                }
+
+                public async Task HandleAsync(CancellationToken ct)
+                {
+                    await _mapper.MapAsync(ct);
+                    await _cache.GetTagAsync(ct);
+                    await _service.RunAsync(ct);
+                }
             }
         }
         """;
@@ -1110,7 +1257,7 @@ public class SolutionAnalyzerTests
             maxDepth: 15,
             targetProject: "NonExistentProject",
             excludeMask: null,
-            Ct);
+            ct: Ct);
 
         var trees = await analyzer.AnalyzeComponents(Ct).ToListAsync(Ct);
         Assert.That(trees, Is.Empty);
@@ -1127,7 +1274,7 @@ public class SolutionAnalyzerTests
             maxDepth: 15,
             targetProject: null,
             excludeMask: "*",
-            Ct);
+            ct: Ct);
 
         var trees = await analyzer.AnalyzeComponents(Ct).ToListAsync(Ct);
         Assert.That(trees, Is.Empty);

@@ -25,6 +25,7 @@ public sealed class SolutionAnalyzer
         int maxDepth,
         string? targetProject = null,
         string? excludeMask = null,
+        IReadOnlyCollection<string>? excludedTypes = null,
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(logger);
@@ -36,7 +37,7 @@ public sealed class SolutionAnalyzer
         var parsedSolution = await solutionParser.Parse(solution, ct);
         var rdsCqrsRequests = rdsCqrsAnalyzer.Analyze(parsedSolution, ct);
 
-        var methodAnalyzer = new MethodAnalyzer(logger, parsedSolution, rdsCqrsRequests, maxDepth);
+        var methodAnalyzer = new MethodAnalyzer(logger, parsedSolution, rdsCqrsRequests, maxDepth, excludedTypes);
 
         return new SolutionAnalyzer(parsedSolution, methodAnalyzer);
     }

@@ -62,10 +62,12 @@ public Task HandleAsync(CancellationToken ct)
 
 Component(HomeController, "HomeController", "ASP.NET Core", "Main page: list users and send welcome")
 Component(HomeController.GetUsersAsync, "HomeController.GetUsersAsync", "", "Get users list with welcome message")
+Component(AutoMapper, "AutoMapper", "AutoMapper", "Object mapping")
 Component(UserService, "UserService", "", "User business logic")
 Component(UserRepository, "UserRepository", "EF Core Repository", "User data repository", $tags="repository")
 
 Rel(HomeController, HomeController.GetUsersAsync, "")
+Rel(HomeController.GetUsersAsync, AutoMapper, "")
 Rel(HomeController.GetUsersAsync, UserService, "")
 Rel(UserService, UserRepository, "")
 @enduml
@@ -73,6 +75,10 @@ Rel(UserService, UserRepository, "")
 
 Порядок строк и полный набор связей определяются обходом дерева вызовов и контрактом не являются;
 живой результат получается запуском `./scripts/Invoke-Sample.ps1` (файлы появятся в каталоге `output/`).
+
+Поле типа `IMapper` в `HomeController` добавлено, чтобы показать `--exclude-types`: без параметра
+компонент `AutoMapper` и связь к нему есть на диаграмме, а запуск
+`./scripts/Invoke-Sample.ps1 -ExcludeTypes IMapper` убирает их из `HomeController.puml`.
 
 ### Как элементы попадают на диаграмму
 
@@ -106,7 +112,11 @@ Rel(UserService, UserRepository, "")
     корня-метода класса-владельца нет, поэтому связь идёт от вызывающего метода к вызванному.
 14. Вызовы CQRS через `Rds.Cqrs.Queries.IQueryService` / `Rds.Cqrs.Commands.ICommandProcessor` резолвятся
     в обработчики запросов.
-15. Поля типов `IMapper` и `ITaggableCache` игнорируются.
+15. Поля, тип которых указан параметром `--exclude-types` (`-x`), игнорируются: вызовы через
+    такое поле не попадают на диаграмму. Параметр можно повторять — по одному простому имени
+    типа на вхождение; сравнение по простому имени с учётом регистра. По умолчанию ничего не
+    исключается (до версии `3.0.0` безусловно игнорировались поля типов `IMapper` и
+    `ITaggableCache`).
 
 ## Параметры командной строки (CLI)
 
@@ -120,6 +130,7 @@ Rel(UserService, UserRepository, "")
 | `--output-type` | `-t` | `OutputType` | Нет | `Puml` | Тип выходного файла (`puml`). |
 | `--project` | `-p` | `string` | Нет | Все проекты | Имя конкретного проекта решения для анализа. |
 | `--exclude` | `-e` | `string` | Нет | — | Маска исключаемых из анализа проектов (например, `*tests` или `*Sample*`). |
+| `--exclude-types` | `-x` | `string[]` | Нет | — | Простые имена типов полей, исключаемых из анализа; параметр повторяется по одному имени (`-x IMapper -x ITaggableCache`). По умолчанию ничего не исключается. |
 | `--log-level` | `-l` | `LogLevel` | Нет | `Warning` | Минимальный уровень логирования (`Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical`, `None`). |
 
 ### Версия и справка
@@ -144,8 +155,10 @@ dotnet run --project C4ModelBuilder/C4ModelBuilder.Cli/C4ModelBuilder.Cli.csproj
 
 ### Соответствие версий CLI и атрибутов
 
-Версии двух артефактов поднимаются независимо, но поставляются парой: CLI `2.0.0` рассчитан на атрибуты
-`3.1.0`, где появился параметр `technology`. Пакетной зависимости между ними нет: CLI поставляется образом
+Версии двух артефактов поднимаются независимо, но поставляются парой: CLI `3.0.0` рассчитан на атрибуты
+`3.1.0`, где появился параметр `technology`; в `3.0.0` появился параметр `--exclude-types` и снято
+безусловное игнорирование полей `IMapper`/`ITaggableCache` (для прежнего поведения добавьте
+`-x IMapper -x ITaggableCache`). Пакетной зависимости между ними нет: CLI поставляется образом
 `ghcr.io`, а не NuGet-пакетом, и не объявляет `PackageReference` на `C4ModelBuilder.Attributes` — атрибуты
 попадают в анализ из целевого решения. Поэтому соответствие зафиксировано соглашением, а не графом пакетов:
 при выпуске CLI-версии, меняющей трактовку разметки, версия атрибутов указывается в описании релиза.

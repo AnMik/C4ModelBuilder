@@ -11,8 +11,11 @@ internal sealed class MethodAnalyzer(
     ILogger logger,
     ParsedSolution parsedSolution,
     IReadOnlyDictionary<string, ClassMethod> rdsCqrsRequests,
-    int maxDepth)
+    int maxDepth,
+    IReadOnlyCollection<string>? excludedTypes = null)
 {
+    private readonly HashSet<string> _excludedTypes = new(excludedTypes ?? [], StringComparer.Ordinal);
+
     public async Task<InvocationTree?> AnalyzeMethod(
         ClassMethod classMethod,
         int currentDepth,
@@ -93,7 +96,7 @@ internal sealed class MethodAnalyzer(
                                           FieldType: (methodSemanticModel.GetDeclaredSymbol(x) as IFieldSymbol)?.Type as INamedTypeSymbol))
                                 .Where(
                                     x => x.FieldType is { TypeKind: TypeKind.Class or TypeKind.Interface } fieldType
-                                        && fieldType.Name is not ("IMapper" or "ITaggableCache")
+                                        && !_excludedTypes.Contains(fieldType.Name)
                                         && fieldType.OriginalDefinition.Locations.Any(location => location.IsInSource))
                                 .ToDictionary(x => x.FieldName, x => x.FieldType!);
 

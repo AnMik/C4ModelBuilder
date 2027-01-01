@@ -20,7 +20,7 @@ C4Component (L3), C4Code (L4). Реализован только уровень 
   атрибуты, CLI и структуру текста диаграммы (`openspec/specs/`); публичный API библиотеки
   спеками не покрыт.
 - Пайплайн библиотеки — двухэтапный: `SolutionAnalyzer.Create(ILogger, Solution, maxDepth,
-  targetProject = null, excludeMask = null, ct = default)` → `SolutionAnalyzer`,
+  targetProject = null, excludeMask = null, excludedTypes = null, ct = default)` → `SolutionAnalyzer`,
   затем `AnalyzeComponents(ct)` → `IAsyncEnumerable<InvocationTree>` (по дереву вызовов
   на каждый корневой компонент с `[C4Component]`: класс или метод), затем
   `PlantUmlGenerator.Generate(InvocationTree)` → текст PlantUML (единственная
@@ -151,10 +151,13 @@ C4Component (L3), C4Code (L4). Реализован только уровень 
 7. Заархивировать завершённый change (`/opsx-archive`) в той же ветке — до мерджа PR.
 
 ## Известные точки внимания
-- Магические строки (имена CQRS-интерфейсов, `HandleAsync`, исключения
-  `IMapper`/`ITaggableCache`) захардкожены в `MethodAnalyzer` и
+- Магические строки (имена CQRS-интерфейсов, `HandleAsync`) захардкожены в `MethodAnalyzer` и
   `RdsCqrsRequestsAnalyzer`; типизация компонента — по подстроке в **технологии**
   (`Repository`/`Gateway`, регистр не важен). Запланирована изоляция/документирование.
+- Исключаемые из анализа типы полей задаются параметром `excludedTypes` в
+  `SolutionAnalyzer.Create` (CLI: повторяемый `--exclude-types` / `-x`); сравнение — по
+  простому имени типа поля с учётом регистра. По умолчанию список пуст и не исключается ничего
+  (до `3.0.0` безусловно игнорировались поля `IMapper`/`ITaggableCache`).
 - Атрибуты распознаются по простому имени типа (`Infrastructure/ISymbolExtensions.cs`), а не
   по символу: одноимённый тип из чужого пространства имён даст ложное срабатывание.
 - Семантика попадания элементов на диаграмму неявная: правила (root-классы и root-методы, обход по
