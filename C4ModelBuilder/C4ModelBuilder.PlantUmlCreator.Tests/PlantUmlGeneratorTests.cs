@@ -105,7 +105,27 @@ public class PlantUmlGeneratorTests
             Does.Contain("Component(HomeController, \"HomeController\", \"ASP.NET Core\", \"Main controller\")"));
         Assert.That(
             result,
+            Does.Contain("Component(UserRepository, \"UserRepository\", \"EF Core Repository\", \"User data repository\")"));
+        Assert.That(result, Does.Not.Contain("AddElementTag"));
+        Assert.That(result, Does.Not.Contain("$tags"));
+    }
+
+    [Test]
+    public void Generator_renders_component_with_color_tag_when_colors_are_passed()
+    {
+        var tree = new InvocationTree(
+            "OrderRepository",
+            c4ComponentDescription: "Order data repository",
+            c4ComponentTechnology: "EF Core Repository");
+        var colors = new PlantUmlColors([new PlantUmlColorRule("*Repository", "#1e88e5")]);
+
+        var result = PlantUmlGenerator.Generate(tree, colors);
+
+        Assert.That(result, Does.Contain("AddElementTag(\"color_1e88e5\", $bgColor=\"#1e88e5\", $fontColor=\"#ffffff\")"));
+        Assert.That(
+            result,
             Does.Contain(
-                "Component(UserRepository, \"UserRepository\", \"EF Core Repository\", \"User data repository\", $tags=\"repository\")"));
+                "Component(OrderRepository, \"OrderRepository\", \"EF Core Repository\", \"Order data repository\", " +
+                "$tags=\"color_1e88e5\")"));
     }
 }

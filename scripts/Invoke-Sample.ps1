@@ -16,6 +16,7 @@ param(
     [string] $Project = '',
     [string] $Exclude = '',
     [string[]] $ExcludeTypes = @(),
+    [string[]] $Colors = @(),
     [string] $LogLevel = 'Information',
     [string] $Configuration = 'Debug'
 )
@@ -55,6 +56,10 @@ foreach ($type in $ExcludeTypes) {
     $cliArgs += @("-x", $type)
 }
 
+foreach ($color in $Colors) {
+    $cliArgs += @("--colors", $color)
+}
+
 Write-Host 'Запуск C4ModelBuilder...' -ForegroundColor Cyan
 Write-Host "  Solution:   $SolutionPath"
 Write-Host "  Output:     $OutputPath"
@@ -64,6 +69,7 @@ Write-Host "  LogLevel:   $LogLevel"
 if ($Project) { Write-Host "  Project:    $Project" }
 if ($Exclude) { Write-Host "  Exclude:    $Exclude" }
 if ($ExcludeTypes.Count -gt 0) { Write-Host "  ExcludeTypes: $($ExcludeTypes -join ', ')" }
+if ($Colors.Count -gt 0) { Write-Host "  Colors:     $($Colors -join ', ')" }
 
 & dotnet run `
     --project $cliProjectPath `

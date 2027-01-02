@@ -1,4 +1,4 @@
-﻿namespace C4ModelBuilder.Sample.Target
+﻿namespace C4ModelBuilder.Sample.Target.Domain
 {
     public interface IUserService
     {

@@ -1,6 +1,7 @@
 ﻿using C4ModelBuilder.Attributes;
+using C4ModelBuilder.Sample.Target.Domain;
 
-namespace C4ModelBuilder.Sample.Target
+namespace C4ModelBuilder.Sample.Target.Infrastructure
 {
     [C4Component("User data repository", technology: "EF Core Repository")]
     public sealed class UserRepository : IUserRepository

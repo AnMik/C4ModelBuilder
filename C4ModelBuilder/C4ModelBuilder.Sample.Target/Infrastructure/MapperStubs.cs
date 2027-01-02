@@ -1,6 +1,6 @@
-using C4ModelBuilder.Attributes;
+﻿using C4ModelBuilder.Attributes;
 
-namespace C4ModelBuilder.Sample.Target
+namespace C4ModelBuilder.Sample.Target.Infrastructure
 {
     public interface IMapper
     {

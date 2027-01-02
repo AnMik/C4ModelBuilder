@@ -12,12 +12,14 @@ public static class PlantUmlGenerator
     /// <summary>
     /// Генерирует текст C4 Component PlantUML диаграммы из дерева вызовов.
     /// </summary>
-    public static string Generate(InvocationTree tree)
+    /// <param name="tree">Дерево вызовов.</param>
+    /// <param name="colors">Правила окраски компонентов; без правил компоненты выводятся без тегов.</param>
+    public static string Generate(InvocationTree tree, PlantUmlColors? colors = null)
     {
         ArgumentNullException.ThrowIfNull(tree);
 
         var componentDiagram = InvocationTreeMerger.MergeToComponentDiagram(tree);
 
-        return PlantUmlRenderer.Render(componentDiagram);
+        return PlantUmlRenderer.Render(componentDiagram, colors);
     }
 }

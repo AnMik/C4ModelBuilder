@@ -10,18 +10,10 @@ internal sealed record C4ComponentDiagram(
     IReadOnlyCollection<C4ComponentDiagram.C4Component> Components,
     IReadOnlyCollection<C4ComponentDiagram.C4Relation> Relations)
 {
-    public enum Type
-    {
-        Normal,
-        Repository,
-        Gateway
-    }
-
     public readonly record struct C4Component(
         string ComponentAlias,
         string ComponentName,
         string Description,
-        Type Type = Type.Normal,
         string? Technology = null);
 
     public readonly record struct C4Relation(string FromComponentAlias, string ToComponentAlias);

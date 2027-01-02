@@ -262,7 +262,7 @@ public class InvocationTreeMergerTests
     }
 
     [Test]
-    public void Merge_assigns_component_types_by_technology_not_by_name()
+    public void Merge_keeps_components_regardless_of_technology_and_name()
     {
         var root = new InvocationTree(
             "OrderRepository",
@@ -286,13 +286,16 @@ public class InvocationTreeMergerTests
         var gatewayComp = diagram.Components.Single(c => c.ComponentAlias == "PaymentGateway");
         var normalComp = diagram.Components.Single(c => c.ComponentAlias == "OrderService");
 
-        Assert.That(repoComp.Type, Is.EqualTo(C4ComponentDiagram.Type.Repository));
-        Assert.That(gatewayComp.Type, Is.EqualTo(C4ComponentDiagram.Type.Gateway));
-        Assert.That(normalComp.Type, Is.EqualTo(C4ComponentDiagram.Type.Normal));
+        Assert.That(repoComp.Description, Is.EqualTo("Orders"));
+        Assert.That(repoComp.Technology, Is.EqualTo("EF Core Repository"));
+        Assert.That(gatewayComp.Description, Is.EqualTo("Payments"));
+        Assert.That(gatewayComp.Technology, Is.EqualTo("Kafka Gateway"));
+        Assert.That(normalComp.Description, Is.EqualTo("Service"));
+        Assert.That(normalComp.Technology, Is.Null);
     }
 
     [Test]
-    public void Merge_component_without_technology_gets_no_type_even_when_name_says_repository()
+    public void Merge_keeps_component_without_technology_unchanged()
     {
         var root = new InvocationTree("OrderRepository", c4ComponentDescription: "Orders");
 
@@ -300,7 +303,7 @@ public class InvocationTreeMergerTests
 
         var component = diagram.Components.Single();
 
-        Assert.That(component.Type, Is.EqualTo(C4ComponentDiagram.Type.Normal));
+        Assert.That(component.Description, Is.EqualTo("Orders"));
         Assert.That(component.Technology, Is.Null);
     }
 

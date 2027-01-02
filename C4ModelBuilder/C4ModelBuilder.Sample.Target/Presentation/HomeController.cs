@@ -1,6 +1,9 @@
 ﻿using C4ModelBuilder.Attributes;
+using C4ModelBuilder.Sample.Target.Application;
+using C4ModelBuilder.Sample.Target.Domain;
+using C4ModelBuilder.Sample.Target.Infrastructure;
 
-namespace C4ModelBuilder.Sample.Target
+namespace C4ModelBuilder.Sample.Target.Presentation
 {
     [C4Component("Main page: list users and send welcome", isRoot: true, technology: "ASP.NET Core")]
     public sealed class HomeController

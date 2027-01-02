@@ -47,7 +47,7 @@ C4Component (L3), C4Code (L4). Реализован только уровень 
 - CLI: `C4ModelBuilder.Cli/Program.cs`, `C4ModelBuilder.Cli/Infrastructure/*.cs`
   (открытие `.sln` через `MSBuildWorkspace`, DI, разбор аргументов)
 - Запуск CLI на примере: `scripts/Invoke-Sample.ps1`
-- Пример target-проекта/заглушки: `C4ModelBuilder.Sample.Target/*.cs` и `RdsCqrsStubs.cs`
+- Пример target-проекта/заглушки: `C4ModelBuilder.Sample.Target/` (`Presentation/`, `Application/`, `Domain/`, `Infrastructure/` и `Library/RdsCqrsStubs.cs`)
 - Тесты: `C4ModelBuilder.Analyzer.Tests/SolutionAnalyzerTests.cs`,
   `C4ModelBuilder.PlantUmlCreator.Tests/{InvocationTreeMergerTests,PlantUmlRendererTests,PlantUmlGeneratorTests}.cs`
 - Спеки и процесс изменений: `openspec/` (`specs/`, `changes/`, `config.yaml`)
@@ -66,9 +66,9 @@ C4Component (L3), C4Code (L4). Реализован только уровень 
 ## Версии и релиз
 
 - Две независимые шкалы: `C4ModelBuilder.Attributes` — версия контракта разметки (`3.x`),
-  `C4ModelBuilder.Cli` — версия поведения инструмента (`2.x`). Правка поведения CLI или содержимого
+  `C4ModelBuilder.Cli` — версия поведения инструмента (`4.x`). Правка поведения CLI или содержимого
   диаграммы поднимает CLI и не двигает атрибуты: иначе релиз пакета уходил бы без изменений в пакете.
-- Версии поставляются парой по соглашению: CLI `2.0.0` рассчитан на атрибуты `3.1.0` (параметр `technology`).
+- Версии поставляются парой по соглашению: CLI `4.0.0` рассчитан на атрибуты `3.1.0` (параметр `technology`).
   Пакетной зависимости нет — CLI публикуется образом `ghcr.io`, а не NuGet-пакетом, и `PackageReference`
   на `C4ModelBuilder.Attributes` не объявляет.
 - Единственный источник версии CLI — `<Version>` в
@@ -152,8 +152,9 @@ C4Component (L3), C4Code (L4). Реализован только уровень 
 
 ## Известные точки внимания
 - Магические строки (имена CQRS-интерфейсов, `HandleAsync`) захардкожены в `MethodAnalyzer` и
-  `RdsCqrsRequestsAnalyzer`; типизация компонента — по подстроке в **технологии**
-  (`Repository`/`Gateway`, регистр не важен). Запланирована изоляция/документирование.
+  `RdsCqrsRequestsAnalyzer`; запланирована их изоляция/документирование. Цвета компонентов задаются
+  только явными правилами `--colors "<маска>:<#RRGGBB>"` (маски по имени компонента, побеждает последнее
+  правило); технология и имя на цвет не влияют, теги `color_<hex>` — внутренняя деталь рендера.
 - Исключаемые из анализа типы полей задаются параметром `excludedTypes` в
   `SolutionAnalyzer.Create` (CLI: повторяемый `--exclude-types` / `-x`); сравнение — по
   простому имени типа поля с учётом регистра. По умолчанию список пуст и не исключается ничего
